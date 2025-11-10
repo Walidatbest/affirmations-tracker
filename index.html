@@ -1,56 +1,436 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Affirmations Tracker & Growth Dashboard</title>
-  <style>
-    body { background:#F8F9FA; color:#2C3E50; font-family:sans-serif; margin:20px;}
-    #affirmations { margin-bottom:30px;}
-    .card { background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,0.08); padding:20px; margin-bottom:15px; border-radius:10px;}
-    .complete { text-decoration:line-through; color:#7FB069;}
-    #addAffirmation { padding:6px 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affirmations Tracker & Growth Dashboard</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; transition: background 0.3s; }
+body.dark-mode { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+.container { max-width: 1400px; margin: 0 auto; }
+header { background: rgba(255,255,255,0.95); border-radius: 15px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.dark-mode header { background: rgba(30,30,50,0.95); color: #fff; }
+h1 { color: #667eea; font-size: 2.5em; margin-bottom: 10px; }
+.dark-mode h1 { color: #a8b5ff; }
+.subtitle { color: #666; font-size: 1.1em; }
+.dark-mode .subtitle { color: #ccc; }
+.top-controls { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+.btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 1em; font-weight: 600; transition: all 0.3s; }
+.btn-primary { background: #667eea; color: white; }
+.btn-primary:hover { background: #5568d3; transform: translateY(-2px); }
+.btn-secondary { background: #48bb78; color: white; }
+.btn-secondary:hover { background: #38a169; }
+.btn-random { background: #f6ad55; color: white; }
+.btn-random:hover { background: #ed8936; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.stat-card { background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+.dark-mode .stat-card { background: rgba(30,30,50,0.9); color: #fff; }
+.stat-number { font-size: 2.5em; font-weight: bold; color: #667eea; margin: 10px 0; }
+.dark-mode .stat-number { color: #a8b5ff; }
+.stat-label { color: #666; font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; }
+.dark-mode .stat-label { color: #aaa; }
+.level-progress { margin-top: 15px; background: #e0e0e0; height: 12px; border-radius: 6px; overflow: hidden; }
+.dark-mode .level-progress { background: #444; }
+.level-bar { background: linear-gradient(90deg, #667eea, #48bb78); height: 100%; transition: width 0.5s; }
+.main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+@media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+.panel { background: white; border-radius: 15px; padding: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+.dark-mode .panel { background: rgba(30,30,50,0.9); color: #fff; }
+.panel-title { font-size: 1.5em; margin-bottom: 20px; color: #667eea; display: flex; align-items: center; gap: 10px; }
+.dark-mode .panel-title { color: #a8b5ff; }
+.category { margin-bottom: 30px; }
+.category-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.category-header:hover { opacity: 0.9; }
+.category-icon { font-size: 1.5em; }
+.affirmations-list { display: none; }
+.affirmations-list.active { display: block; }
+.affirmation-item { background: #f8f9fa; padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; align-items: center; gap: 15px; transition: all 0.3s; }
+.dark-mode .affirmation-item { background: rgba(50,50,70,0.5); }
+.affirmation-item:hover { transform: translateX(5px); box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+.affirmation-item.practiced { opacity: 0.6; text-decoration: line-through; }
+.checkbox { width: 24px; height: 24px; min-width: 24px; border: 2px solid #667eea; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+.checkbox.checked { background: #667eea; }
+.checkbox.checked::after { content: '✓'; color: white; font-weight: bold; }
+.affirmation-text { flex: 1; line-height: 1.6; }
+.practice-input { width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em; margin-bottom: 15px; font-family: inherit; }
+.dark-mode .practice-input { background: rgba(50,50,70,0.5); border-color: #555; color: #fff; }
+.practice-input:focus { outline: none; border-color: #667eea; }
+.achievements { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+.achievement { background: #f8f9fa; padding: 15px; border-radius: 10px; text-align: center; transition: all 0.3s; border: 2px solid transparent; }
+.dark-mode .achievement { background: rgba(50,50,70,0.5); }
+.achievement.unlocked { border-color: #48bb78; background: #e6fffa; }
+.dark-mode .achievement.unlocked { background: rgba(72,187,120,0.2); }
+.achievement-icon { font-size: 2em; margin-bottom: 10px; }
+.achievement-name { font-weight: 600; font-size: 0.9em; }
+.celebration { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 50px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center; z-index: 1000; display: none; }
+.celebration.show { display: block; animation: popIn 0.5s; }
+@keyframes popIn { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.celebration h2 { color: #667eea; font-size: 2.5em; margin-bottom: 15px; }
+.celebration-icon { font-size: 5em; margin-bottom: 20px; }
+.notes-section { margin-top: 20px; }
+.notes-textarea { width: 100%; min-height: 150px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: inherit; resize: vertical; }
+.dark-mode .notes-textarea { background: rgba(50,50,70,0.5); border-color: #555; color: #fff; }
+.category-progress { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+.progress-bar { flex: 1; background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden; }
+.dark-mode .progress-bar { background: #444; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #48bb78, #38a169); transition: width 0.5s; }
+.overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+.overlay.show { display: block; }
+</style>
 </head>
 <body>
-  <h1>Affirmations Tracker</h1>
-  <input id="affirmationInput" type="text" placeholder="Add affirmation" />
-  <button id="addAffirmation">Add</button>
-  <div id="affirmations"></div>
-  <script>
-    const affirmList = document.getElementById('affirmations');
-    const affirmInput = document.getElementById('affirmationInput');
-    const addBtn = document.getElementById('addAffirmation');
-    let affirmations = JSON.parse(localStorage.getItem('affirmations') || '[]');
-
-    function render() {
-      affirmList.innerHTML = '';
-      affirmations.forEach((a,i) => {
-        let div = document.createElement('div');
-        div.className = 'card' + (a.done ? ' complete' : '');
-        div.innerHTML = a.text + ' <button onclick="toggle('+i+')">✔</button> <button onclick="remove('+i+')">✖</button>';
-        affirmList.appendChild(div);
-      });
-    }
-    window.toggle = i => {
-      affirmations[i].done = !affirmations[i].done;
-      localStorage.setItem('affirmations', JSON.stringify(affirmations));
-      render();
-    };
-    window.remove = i => {
-      affirmations.splice(i,1);
-      localStorage.setItem('affirmations', JSON.stringify(affirmations));
-      render();
-    };
-    addBtn.onclick = () => {
-      if(affirmInput.value) {
-        affirmations.push({text: affirmInput.value, done:false});
-        affirmInput.value = '';
-        localStorage.setItem('affirmations', JSON.stringify(affirmations));
-        render();
-      }
-    };
-    render();
-  </script>
+<div class="overlay" id="overlay"></div>
+<div class="celebration" id="celebration">
+<div class="celebration-icon">🎉</div>
+<h2>Amazing Work!</h2>
+<p>You've completed your daily affirmations!</p>
+</div>
+<div class="container">
+<header>
+<h1>🌟 Affirmations Tracker & Growth Dashboard</h1>
+<p class="subtitle">Transform your mindset, track your progress, achieve your goals</p>
+<div class="top-controls">
+<button class="btn btn-primary" onclick="showTodayView()">Today's Practice</button>
+<button class="btn btn-secondary" onclick="showLibraryView()">Full Library</button>
+<button class="btn btn-random" onclick="showRandomAffirmation()">🎲 Random Inspiration</button>
+<button class="btn btn-primary" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+<button class="btn btn-secondary" onclick="exportProgress()">📄 Export Progress</button>
+</div>
+</header>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-label">Current Streak</div>
+<div class="stat-number" id="streak">0</div>
+<div class="stat-label">Days</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Total Practiced</div>
+<div class="stat-number" id="total">0</div>
+<div class="stat-label">Affirmations</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">This Week</div>
+<div class="stat-number" id="weekly">0%</div>
+<div class="stat-label">Complete</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Level</div>
+<div class="stat-number" id="level">Beginner</div>
+<div class="level-progress"><div class="level-bar" id="levelBar"></div></div>
+</div>
+</div>
+<div class="main-grid">
+<div class="panel" id="mainPanel">
+<h2 class="panel-title">🌟 Today's Affirmations</h2>
+<textarea class="practice-input" placeholder="Write your affirmations here..."></textarea>
+<button class="btn btn-primary" onclick="saveWrittenAffirmation()" style="margin-bottom: 20px;">✨ Save Written Affirmation</button>
+<div id="todayAffirmations"></div>
+</div>
+<div>
+<div class="panel" style="margin-bottom: 20px;">
+<h2 class="panel-title">🏆 Achievements</h2>
+<div class="achievements" id="achievements"></div>
+</div>
+<div class="panel">
+<h2 class="panel-title">📝 Notes & Reflections</h2>
+<textarea class="notes-textarea" id="notes" placeholder="Journal your thoughts and reflections..."></textarea>
+<button class="btn btn-primary" onclick="saveNotes()" style="margin-top: 10px;">💾 Save Notes</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+const affirmationsData = {
+'Mental Health & Calm': [
+'I am a strong, capable person who has overcome challenges before, and I can do it again.',
+'I am allowed to feel worried, but these thoughts are not facts—they do not define me.',
+'Negative thoughts do not serve me anymore; I choose to focus on positive possibilities.',
+'I am worthy of success, love, and good things in life.',
+'I forgive myself for any past mistakes and embrace the future with hope.',
+'My mental peace and well-being are priorities, and I nurture them every day.',
+'I release all fear and anxiety, and I embrace peace and calm.'
+],
+'Sales Professional Confidence': [
+'I am a confident and skilled salesperson who adds value to every client interaction.',
+'Rejection is part of the process and does not define my ability or worth.',
+'Every challenge is an opportunity to learn, grow, and improve in my sales career.',
+'I attract success by being honest, prepared, and enthusiastic.',
+'My determination and positivity drive me closer to my sales goals daily.',
+'I celebrate every small win as progress towards greater achievements.'
+],
+'Overcoming Job Insecurity at 38': [
+'My skills and experiences are valuable and in demand, regardless of my age.',
+'I adapt and evolve with industry changes, making myself indispensable.',
+'I am proactive in seeking opportunities and building a strong professional network.',
+'Fear about job loss does not control my future; I am in charge of my career path.',
+'I visualize a stable, fulfilling career and take actions daily to secure it.',
+'I have the resilience and resourcefulness to navigate any job market challenge.'
+],
+'Financial Health': [
+'I am capable of managing my finances wisely and responsibly.',
+'Money flows to me easily and effortlessly.',
+'I am open to new income opportunities and financial growth.',
+'I deserve abundance and prosperity in my life.',
+'I am grateful for the financial resources I currently have and trust they will multiply.',
+'I release all fear about money and trust in my ability to create stability.'
+],
+'Debt & Financial Stability': [
+'I am in control of my debt and am taking positive steps to reduce it.',
+'My debt does not define me; I am capable of overcoming financial challenges.',
+'I am worthy of financial freedom and peace of mind.',
+'Each day, I make wise decisions that improve my financial situation.',
+'Prosperity is my natural state, and I welcome it into my life.',
+'I am attracting financial solutions and opportunities that help me settle my debts.'
+],
+'Business & Entrepreneurship': [
+'My business is growing steadily and successfully.',
+'I am confident in my ability to make wise business decisions.',
+'Opportunities for growth and success come to me easily.',
+'I am resilient and adaptable in facing business challenges.',
+'I attract loyal clients and strong partnerships.',
+'I am creating a thriving, sustainable business that aligns with my purpose.'
+]
+};
+const categoryIcons = {
+'Mental Health & Calm': '🧠',
+'Sales Professional Confidence': '💼',
+'Overcoming Job Insecurity at 38': '🎯',
+'Financial Health': '💰',
+'Debt & Financial Stability': '📈',
+'Business & Entrepreneurship': '🚀'
+};
+let userData = JSON.parse(localStorage.getItem('affirmationsUserData')) || {
+streak: 0,
+totalPracticed: 0,
+lastPracticeDate: null,
+practicedToday: [],
+weeklyProgress: {},
+points: 0,
+level: 'Beginner',
+writtenAffirmations: [],
+unlockedAchievements: [],
+notes: '',
+categoryProgress: {}
+};
+function saveUserData() {
+localStorage.setItem('affirmationsUserData', JSON.stringify(userData));
+updateStats();
+}
+function updateStats() {
+document.getElementById('streak').textContent = userData.streak;
+document.getElementById('total').textContent = userData.totalPracticed;
+const weeklyPercentage = calculateWeeklyProgress();
+document.getElementById('weekly').textContent = weeklyPercentage + '%';
+const levelInfo = calculateLevel();
+document.getElementById('level').textContent = levelInfo.name;
+document.getElementById('levelBar').style.width = levelInfo.progress + '%';
+}
+function calculateWeeklyProgress() {
+const today = new Date();
+const dayOfWeek = today.getDay();
+let practiceCount = 0;
+for (let i = 0; i <= dayOfWeek; i++) {
+const date = new Date(today);
+date.setDate(today.getDate() - i);
+const dateStr = date.toISOString().split('T')[0];
+if (userData.weeklyProgress[dateStr]) practiceCount++;
+}
+return Math.round((practiceCount / (dayOfWeek + 1)) * 100);
+}
+function calculateLevel() {
+const points = userData.points;
+if (points < 100) return { name: 'Beginner', progress: points };
+if (points < 300) return { name: 'Journeyman', progress: ((points - 100) / 200) * 100 };
+if (points < 600) return { name: 'Expert', progress: ((points - 300) / 300) * 100 };
+return { name: 'Master', progress: Math.min(((points - 600) / 400) * 100, 100) };
+}
+function checkStreak() {
+const today = new Date().toISOString().split('T')[0];
+const yesterday = new Date();
+yesterday.setDate(yesterday.getDate() - 1);
+const yesterdayStr = yesterday.toISOString().split('T')[0];
+if (userData.lastPracticeDate === today) {
+return;
+} else if (userData.lastPracticeDate === yesterdayStr) {
+userData.streak++;
+} else if (userData.lastPracticeDate !== today) {
+userData.streak = 1;
+}
+userData.lastPracticeDate = today;
+const today2 = new Date().toISOString().split('T')[0];
+userData.weeklyProgress[today2] = true;
+saveUserData();
+checkAchievements();
+}
+function practiceAffirmation(category, index) {
+const id = category + '-' + index;
+const today = new Date().toISOString().split('T')[0];
+if (!userData.practicedToday.includes(id)) {
+userData.practicedToday.push(id);
+userData.totalPracticed++;
+userData.points += 5;
+if (!userData.categoryProgress[category]) userData.categoryProgress[category] = 0;
+userData.categoryProgress[category]++;
+checkStreak();
+saveUserData();
+renderTodayAffirmations();
+if (userData.practicedToday.length >= 10) {
+showCelebration();
+}
+}
+}
+function showCelebration() {
+document.getElementById('overlay').classList.add('show');
+document.getElementById('celebration').classList.add('show');
+setTimeout(() => {
+document.getElementById('overlay').classList.remove('show');
+document.getElementById('celebration').classList.remove('show');
+}, 3000);
+}
+function renderTodayAffirmations() {
+const container = document.getElementById('todayAffirmations');
+container.innerHTML = '';
+const allAffirmations = [];
+Object.keys(affirmationsData).forEach(category => {
+affirmationsData[category].forEach((text, index) => {
+allAffirmations.push({ category, text, index });
+});
+});
+const todayAffirmations = allAffirmations.sort(() => 0.5 - Math.random()).slice(0, 10);
+todayAffirmations.forEach(aff => {
+const id = aff.category + '-' + aff.index;
+const practiced = userData.practicedToday.includes(id);
+const div = document.createElement('div');
+div.className = 'affirmation-item' + (practiced ? ' practiced' : '');
+div.innerHTML = `<div class="checkbox ${practiced ? 'checked' : ''}" onclick="practiceAffirmation('${aff.category}', ${aff.index})"></div><div class="affirmation-text">${aff.text}</div>`;
+container.appendChild(div);
+});
+}
+function showLibraryView() {
+const panel = document.getElementById('mainPanel');
+let html = '<h2 class="panel-title">📚 Full Affirmations Library</h2>';
+Object.keys(affirmationsData).forEach(category => {
+html += `<div class="category"><div class="category-header" onclick="toggleCategory(this)"><div><span class="category-icon">${categoryIcons[category]}</span> ${category} (${affirmationsData[category].length})</div><span>▼</span></div><div class="affirmations-list">`;
+affirmationsData[category].forEach((text, index) => {
+const id = category + '-' + index;
+const practiced = userData.practicedToday.includes(id);
+html += `<div class="affirmation-item${practiced ? ' practiced' : ''}"><div class="checkbox ${practiced ? 'checked' : ''}" onclick="practiceAffirmation('${category}', ${index})"></div><div class="affirmation-text">${text}</div></div>`;
+});
+html += '</div></div>';
+});
+html += '<div class="category-progress" style="margin-top: 30px;"><h3>Category Progress</h3></div>';
+Object.keys(affirmationsData).forEach(category => {
+const total = affirmationsData[category].length;
+const practiced = userData.categoryProgress[category] || 0;
+const percentage = Math.round((practiced / total) * 100);
+html += `<div class="category-progress"><span>${category}</span><div class="progress-bar"><div class="progress-fill" style="width: ${percentage}%"></div></div><span>${percentage}%</span></div>`;
+});
+panel.innerHTML = html;
+}
+function toggleCategory(header) {
+const list = header.nextElementSibling;
+list.classList.toggle('active');
+}
+function showTodayView() {
+const panel = document.getElementById('mainPanel');
+panel.innerHTML = `<h2 class="panel-title">🌟 Today's Affirmations</h2><textarea class="practice-input" placeholder="Write your affirmations here..."></textarea><button class="btn btn-primary" onclick="saveWrittenAffirmation()" style="margin-bottom: 20px;">✨ Save Written Affirmation</button><div id="todayAffirmations"></div>`;
+renderTodayAffirmations();
+}
+function showRandomAffirmation() {
+const categories = Object.keys(affirmationsData);
+const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+const affirmations = affirmationsData[randomCategory];
+const randomAff = affirmations[Math.floor(Math.random() * affirmations.length)];
+alert(`🌟 Random Inspiration\n\nCategory: ${randomCategory}\n\n"${randomAff}"`);
+}
+function saveWrittenAffirmation() {
+const textarea = document.querySelector('.practice-input');
+if (textarea.value.trim()) {
+userData.writtenAffirmations.push({ text: textarea.value, date: new Date().toISOString() });
+userData.points += 10;
+textarea.value = '';
+saveUserData();
+alert('✨ Your affirmation has been saved!');
+}
+}
+function saveNotes() {
+const notes = document.getElementById('notes').value;
+userData.notes = notes;
+saveUserData();
+alert('💾 Notes saved successfully!');
+}
+function toggleDarkMode() {
+document.body.classList.toggle('dark-mode');
+localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+function exportProgress() {
+let report = '=== AFFIRMATIONS TRACKER PROGRESS REPORT ===\n\n';
+report += `Total Affirmations Practiced: ${userData.totalPracticed}\n`;
+report += `Current Streak: ${userData.streak} days\n`;
+report += `Level: ${userData.level}\n`;
+report += `Points: ${userData.points}\n`;
+report += `Weekly Progress: ${calculateWeeklyProgress()}%\n\n`;
+report += '=== CATEGORY PROGRESS ===\n';
+Object.keys(affirmationsData).forEach(category => {
+const total = affirmationsData[category].length;
+const practiced = userData.categoryProgress[category] || 0;
+report += `${category}: ${practiced}/${total} (${Math.round((practiced/total)*100)}%)\n`;
+});
+report += '\n=== ACHIEVEMENTS ===\n';
+userData.unlockedAchievements.forEach(a => report += `✅ ${a}\n`);
+report += '\n=== NOTES ===\n' + userData.notes;
+const blob = new Blob([report], { type: 'text/plain' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'affirmations-progress-report.txt';
+a.click();
+}
+const achievements = [
+{ id: 'first', name: 'First Steps', icon: '🐣', condition: () => userData.totalPracticed >= 1 },
+{ id: 'week', name: '7-Day Streak', icon: '🔥', condition: () => userData.streak >= 7 },
+{ id: 'month', name: '30-Day Streak', icon: '🏆', condition: () => userData.streak >= 30 },
+{ id: '100', name: '100 Practiced', icon: '💯', condition: () => userData.totalPracticed >= 100 },
+{ id: 'writer', name: 'Daily Writer', icon: '✍️', condition: () => userData.writtenAffirmations.length >= 5 },
+{ id: 'all', name: 'All Categories', icon: '🌈', condition: () => Object.keys(userData.categoryProgress).length === 6 }
+];
+function checkAchievements() {
+achievements.forEach(achievement => {
+if (achievement.condition() && !userData.unlockedAchievements.includes(achievement.id)) {
+userData.unlockedAchievements.push(achievement.id);
+userData.points += 50;
+alert(`🎉 Achievement Unlocked: ${achievement.name}!`);
+}
+});
+renderAchievements();
+}
+function renderAchievements() {
+const container = document.getElementById('achievements');
+container.innerHTML = '';
+achievements.forEach(achievement => {
+const unlocked = userData.unlockedAchievements.includes(achievement.id);
+const div = document.createElement('div');
+div.className = 'achievement' + (unlocked ? ' unlocked' : '');
+div.innerHTML = `<div class="achievement-icon">${achievement.icon}</div><div class="achievement-name">${achievement.name}</div>`;
+container.appendChild(div);
+});
+}
+window.onload = function() {
+if (localStorage.getItem('darkMode') === 'true') {
+document.body.classList.add('dark-mode');
+}
+const today = new Date().toISOString().split('T')[0];
+if (userData.lastPracticeDate !== today) {
+userData.practicedToday = [];
+}
+updateStats();
+renderTodayAffirmations();
+renderAchievements();
+if (userData.notes) {
+document.getElementById('notes').value = userData.notes;
+}
+};
+</script>
 </body>
 </html>
